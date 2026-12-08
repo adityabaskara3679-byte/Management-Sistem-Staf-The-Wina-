@@ -9,7 +9,8 @@
 6. Di Supabase Auth > Providers > Email, matikan "Confirm email" selama pengembangan agar login langsung bisa.
 
 ## Status
-Semua tahap (1-10) + laporan misi, reset 72 jam, pengajuan pembersihan, penggajian. Jalankan migration 001-009 berurutan, lalu npm install. Lihat DEPLOY.md.
+Semua tahap (1-10) + laporan misi, reset 72 jam, pengajuan pembersihan, penggajian. Jalankan migration 001-010 berurutan, lalu npm install. Lihat DEPLOY.md.
+Reset data (akun tetap): supabase/maintenance/reset_data_keep_accounts.sql
 Belum ada: absensi, pembuatan misi oleh owner, checklist, foto, guest QR, notifikasi, laporan.
 
 ## Reset password

@@ -1,81 +1,32 @@
-import type { ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
-import { useAuth } from './contexts/AuthContext'
-import { isConfigured } from './services/supabase'
-import type { Role } from './types'
-import AppLayout from './components/layout/AppLayout'
-import Placeholder from './components/common/Placeholder'
-import Login from './pages/auth/Login'
-import Register from './pages/auth/Register'
-import OwnerDashboard from './pages/owner/Dashboard'
-import OwnerStaff from './pages/owner/Staff'
-import StaffHome from './pages/staff/Home'
-import StaffMissions from './pages/staff/Missions'
-import StaffProfile from './pages/staff/Profile'
+import type { Role } from '../../types'
 
-function Notice({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <div className="grid min-h-screen place-items-center bg-slate-50 p-6">
-      <div className="max-w-md rounded-2xl bg-white p-6 text-center shadow">
-        <h1 className="text-lg font-semibold">{title}</h1>
-        <div className="mt-2 text-sm text-slate-600">{children}</div>
-      </div>
-    </div>
-  )
-}
+export interface NavItem { to: string; label: string; icon: string }
 
-function Root() {
-  const { session, role, loading } = useAuth()
-  if (loading) return <Notice title="Memuat..." />
-  if (!session) return <Navigate to="/login" replace />
-  if (!role) return <Notice title="Akun belum siap">Profil belum ditemukan. Hubungi owner.</Notice>
-  return <Navigate to={role === 'owner' ? '/owner' : '/staff'} replace />
-}
+const owner: NavItem[] = [
+  { to: '/owner', label: 'Dashboard', icon: '🏠' },
+  { to: '/owner/monitoring', label: 'Monitoring', icon: '🧼' },
+  { to: '/owner/staff', label: 'Staf & Akun', icon: '👥' },
+  { to: '/owner/attendance', label: 'Absensi', icon: '🕒' },
+  { to: '/owner/missions', label: 'Misi', icon: '📋' },
+  { to: '/owner/staff-reports', label: 'Laporan Staf', icon: '📝' },
+  { to: '/owner/requests', label: 'Pengajuan', icon: '🙋' },
+  { to: '/owner/history', label: 'Histori Kebersihan', icon: '🧹' },
+  { to: '/owner/units', label: 'Unit Usaha', icon: '🏢' },
+  { to: '/owner/guests', label: 'Guest Request', icon: '🛎️' },
+  { to: '/owner/reports', label: 'Laporan', icon: '📊' },
+  { to: '/owner/payroll', label: 'Penggajian', icon: '💰' },
+  { to: '/owner/settings', label: 'Pengaturan', icon: '⚙️' },
+]
 
-function Gate({ need }: { need: Role }) {
-  const { session, profile, role, loading, signOut } = useAuth()
-  if (loading) return <Notice title="Memuat..." />
-  if (!session) return <Navigate to="/login" replace />
-  if (!profile || !role) return <Notice title="Akun belum siap">Profil belum ditemukan. Hubungi owner.</Notice>
-  if (role !== 'owner' && profile.status !== 'approved') {
-    return (
-      <Notice title="Menunggu persetujuan">
-        Status akun Anda: <b>{profile.status}</b>. Akun harus disetujui owner.
-        <div><button onClick={signOut} className="mt-4 rounded-lg border px-4 py-2">Keluar</button></div>
-      </Notice>
-    )
-  }
-  if (role !== need) return <Navigate to={role === 'owner' ? '/owner' : '/staff'} replace />
-  return <AppLayout />
-}
+const staff: NavItem[] = [
+  { to: '/staff', label: 'Home', icon: '🏠' },
+  { to: '/staff/monitoring', label: 'Monitoring', icon: '🧼' },
+  { to: '/staff/attendance', label: 'Absensi', icon: '🕒' },
+  { to: '/staff/missions', label: 'Misi', icon: '📋' },
+  { to: '/staff/requests', label: 'Pengajuan', icon: '🙋' },
+  { to: '/staff/history', label: 'Histori', icon: '🧹' },
+  { to: '/staff/colleagues', label: 'Rekan Kerja', icon: '👥' },
+  { to: '/staff/profile', label: 'Profil', icon: '👤' },
+]
 
-export default function App() {
-  if (!isConfigured) {
-    return <Notice title="Supabase belum dikonfigurasi">Salin .env.example menjadi .env, isi URL dan anon key, lalu restart npm run dev.</Notice>
-  }
-  return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/" element={<Root />} />
-      <Route path="/owner" element={<Gate need="owner" />}>
-        <Route index element={<OwnerDashboard />} />
-        <Route path="staff" element={<OwnerStaff />} />
-        <Route path="attendance" element={<Placeholder title="Absensi" stage="Tahap 5" />} />
-        <Route path="missions" element={<Placeholder title="Misi" stage="Tahap 6" />} />
-        <Route path="units" element={<Placeholder title="Unit Usaha" stage="Tahap 6" />} />
-        <Route path="guests" element={<Placeholder title="Guest Request" stage="Tahap 7" />} />
-        <Route path="reports" element={<Placeholder title="Laporan" stage="Tahap 9" />} />
-        <Route path="settings" element={<Placeholder title="Pengaturan" stage="Tahap 5" />} />
-      </Route>
-      <Route path="/staff" element={<Gate need="staff" />}>
-        <Route index element={<StaffHome />} />
-        <Route path="attendance" element={<Placeholder title="Absensi" stage="Tahap 5" />} />
-        <Route path="missions" element={<StaffMissions />} />
-        <Route path="colleagues" element={<Placeholder title="Rekan Kerja" stage="Tahap 6" />} />
-        <Route path="profile" element={<StaffProfile />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  )
-}
+export const navFor = (role: Role): NavItem[] => (role === 'owner' ? owner : staff)
