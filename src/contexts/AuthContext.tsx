@@ -40,6 +40,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe()
   }, [])
 
+  // Jika owner mengubah peran akun ini, aplikasi langsung menyesuaikan (tanpa login ulang)
+  const uid = session?.user.id
+  useEffect(() => {
+    if (!uid) return
+    const ch = supabase.channel(`role-${uid}-${Math.random().toString(36).slice(2)}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_roles', filter: `user_id=eq.${uid}` }, () => {
+        supabase.from('user_roles').select('role').eq('user_id', uid).maybeSingle().then(({ data }) => setRole((data?.role as Role) ?? null))
+      })
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [uid])
+
   const signOut = async () => { await supabase.auth.signOut() }
 
   return <Ctx.Provider value={{ session, profile, role, loading, signOut }}>{children}</Ctx.Provider>

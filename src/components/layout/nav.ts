@@ -5,7 +5,7 @@ export interface NavItem { to: string; label: string; icon: string }
 const owner: NavItem[] = [
   { to: '/owner', label: 'Dashboard', icon: '🏠' },
   { to: '/owner/monitoring', label: 'Monitoring', icon: '🧼' },
-  { to: '/owner/staff', label: 'Staf', icon: '👥' },
+  { to: '/owner/staff', label: 'Staf & Akun', icon: '👥' },
   { to: '/owner/attendance', label: 'Absensi', icon: '🕒' },
   { to: '/owner/missions', label: 'Misi', icon: '📋' },
   { to: '/owner/staff-reports', label: 'Laporan Staf', icon: '📝' },
