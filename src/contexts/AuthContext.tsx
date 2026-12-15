@@ -9,10 +9,11 @@ interface AuthState {
   role: Role | null
   loading: boolean
   signOut: () => Promise<void>
+  refreshProfile: () => Promise<void>
 }
 
 const Ctx = createContext<AuthState>({
-  session: null, profile: null, role: null, loading: true, signOut: async () => {},
+  session: null, profile: null, role: null, loading: true, signOut: async () => {}, refreshProfile: async () => {},
 })
 export const useAuth = () => useContext(Ctx)
 
@@ -53,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [uid])
 
   const signOut = async () => { await supabase.auth.signOut() }
+  const refreshProfile = async () => { const { data } = await supabase.auth.getSession(); await load(data.session) }
 
-  return <Ctx.Provider value={{ session, profile, role, loading, signOut }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ session, profile, role, loading, signOut, refreshProfile }}>{children}</Ctx.Provider>
 }
